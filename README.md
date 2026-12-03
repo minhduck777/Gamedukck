@@ -1,470 +1,417 @@
-# Gamedukc
-Quay vong quay
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vòng Đu Quay🎡</title>
-  <style>
-    :root {
-      --bg-dark: #0f172a;
-      --bg-card: #1e293b;
-      --gold: #f59e0b;
-      --gold-light: #fde047;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --danger: #ef4444;
-      --success: #10b981;
-    }
+<button type="submit" class="btn-primary">Vào Chơi Ngay</button>
+      </form>
+      <div class="auth-note">Tài khoản mới được tặng ngay 10,000 xu miễn phí!</div>
+    </div>
+  </div>
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    }
+  <!-- GIAO DIỆN CHÍNH -->
+  <div id="game-screen">
+    <header>
+      <div class="brand">🎡 VÒNG ĐU QUAY</div>
+      <div class="user-info">
+        <span>Xin chào, <strong id="display-user">Người chơi</strong></span>
+        <div class="coin-badge">💰 <span id="coin-balance">0</span> xu</div>
+        <button type="button" class="btn-sm" id="refill-btn" title="Nhận thêm xu khi hết">🎁 +5,000 xu</button>
+        <button type="button" class="btn-sm" id="logout-btn">Đăng xuất</button>
+      </div>
+    </header>
 
-    body {
-      background: radial-gradient(circle at top, #1e1b4b, var(--bg-dark));
-      color: var(--text-main);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
+    <div class="main-grid">
+      <!-- KHU VỰC VÒNG QUAY -->
+      <div class="wheel-card">
+        <div class="wheel-wrapper">
+          <div class="pointer"></div>
+          <canvas id="wheelCanvas" width="340" height="340"></canvas>
+          <button type="button" class="spin-btn" id="spin-btn">QUAY</button>
+        </div>
 
-    /* Màn hình đăng nhập */
-    #auth-screen {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      width: 100%;
-      padding: 16px;
-    }
+        <div class="status-banner" id="status-banner">Chọn mệnh giá và nhấp vào biểu tượng để đặt cược!</div>
 
-    .auth-box {
-      background: var(--bg-card);
-      border: 1px solid rgba(245, 158, 11, 0.4);
-      border-radius: 16px;
-      padding: 32px;
-      width: 100%;
-      max-width: 400px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
-      text-align: center;
-    }
+        <div class="history-bar">
+          <div class="history-title">Lịch sử kết quả gần đây</div>
+          <div class="history-list" id="history-list"></div>
+        </div>
+      </div>
 
-    .auth-box h1 {
-      font-size: 26px;
-      color: var(--gold-light);
-      margin-bottom: 8px;
-    }
+      <!-- BẢNG CHỌN BIỂU TƯỢNG -->
+      <div class="board-card">
+        <div class="chip-selector">
+          <span style="font-size: 13px; color: var(--text-muted);">Chọn mệnh giá đặt cược:</span>
+          <div class="chips" id="chip-list">
+            <button type="button" class="chip active" data-value="100">100</button>
+            <button type="button" class="chip" data-value="500">500</button>
+            <button type="button" class="chip" data-value="1000">1,000</button>
+            <button type="button" class="chip" data-value="5000">5,000</button>
+          </div>
+        </div>
 
-    .auth-box p {
-      color: var(--text-muted);
-      font-size: 14px;
-      margin-bottom: 24px;
-    }
+        <div class="symbols-grid" id="symbols-grid"></div>
 
-    .input-group {
-      text-align: left;
-      margin-bottom: 16px;
-    }
+        <div class="board-actions">
+          <div class="total-bet-text">Tổng cược vòng này: <span id="total-bet">0</span> xu</div>
+          <div class="action-btns">
+            <button type="button" class="btn-sm" id="clear-bet-btn">Xóa cược</button>
+            <button type="button" class="btn-sm" id="rebet-btn">Cược lại</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-    .input-group label {
-      display: block;
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
+  <script>
+    const SYMBOLS = [
+      { id: 'bau',   name: 'Bầu',   icon: '🍐', mult: 2, color: '#16a34a' },
+      { id: 'cua',   name: 'Cua',   icon: '🦀', mult: 2, color: '#dc2626' },
+      { id: 'tom',   name: 'Tôm',   icon: '🦐', mult: 2, color: '#ea580c' },
+      { id: 'ca',    name: 'Cá',    icon: '🐟', mult: 2, color: '#0284c7' },
+      { id: 'ga',    name: 'Gà',    icon: '🐓', mult: 2, color: '#ca8a04' },
+      { id: 'huou',  name: 'Hươu',  icon: '🦌', mult: 3, color: '#7c3aed' }
+    ];
 
-    .input-group input {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 10px;
-      border: 1px solid #475569;
-      background: #0f172a;
-      color: #fff;
-      font-size: 15px;
-      outline: none;
-    }
+    const STORAGE_KEY = 'gamedukc_vong_du_quay_v1';
 
-    .input-group input:focus {
-      border-color: var(--gold);
-    }
+    let state = {
+      currentUser: null,
+      users: {},
+      selectedChip: 100,
+      bets: {},
+      lastBets: {},
+      isSpinning: false,
+      currentAngle: 0
+    };
 
-    .btn-primary {
-      width: 100%;
-      padding: 13px;
-      border: none;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      color: #000;
-      font-weight: 700;
-      font-size: 16px;
-      cursor: pointer;
-      transition: transform 0.15s, opacity 0.15s;
-    }
+    const authScreen = document.getElementById('auth-screen');
+    const gameScreen = document.getElementById('game-screen');
+    const loginForm = document.getElementById('login-form');
+    const displayUser = document.getElementById('display-user');
+    const coinBalance = document.getElementById('coin-balance');
+    const statusBanner = document.getElementById('status-banner');
+    const symbolsGrid = document.getElementById('symbols-grid');
+    const totalBetEl = document.getElementById('total-bet');
+    const historyList = document.getElementById('history-list');
+    const spinBtn = document.getElementById('spin-btn');
+    const canvas = document.getElementById('wheelCanvas');
+    const ctx = canvas.getContext('2d');
 
-    .btn-primary:hover {
-      opacity: 0.92;
-      transform: translateY(-1px);
-    }
-
-    .auth-note {
-      margin-top: 14px;
-      font-size: 12px;
-      color: var(--gold-light);
-    }
-
-    /* Giao diện chính */
-    #game-screen {
-      display: none;
-      width: 100%;
-      max-width: 1120px;
-      padding: 16px;
-    }
-
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      background: var(--bg-card);
-      padding: 14px 20px;
-      border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      margin-bottom: 20px;
-    }
-
-    .brand {
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--gold-light);
-    }
-
-    .user-info {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .coin-badge {
-      background: rgba(245, 158, 11, 0.15);
-      border: 1px solid var(--gold);
-      color: var(--gold-light);
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 15px;
-    }
-
-    .btn-sm {
-      padding: 7px 12px;
-      border-radius: 8px;
-      border: 1px solid #475569;
-      background: #0f172a;
-      color: #fff;
-      cursor: pointer;
-      font-size: 13px;
-    }
-
-    .btn-sm:hover {
-      background: #334155;
-    }
-
-    .main-grid {
-      display: grid;
-      grid-template-columns: 1fr 1.2fr;
-      gap: 20px;
-      align-items: start;
-    }
-
-    @media (max-width: 880px) {
-      .main-grid {
-        grid-template-columns: 1fr;
+    function loadStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.users = parsed.users || {};
+          if (parsed.currentUser && state.users[parsed.currentUser]) {
+            state.currentUser = parsed.currentUser;
+          }
+        }
+      } catch (e) {
+        console.warn('Không đọc được localStorage:', e);
       }
     }
 
-    /* Khu vực vòng quay */
-    .wheel-card {
-      background: var(--bg-card);
-      border-radius: 16px;
-      padding: 20px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .wheel-wrapper {
-      position: relative;
-      width: 340px;
-      height: 340px;
-      max-width: 82vw;
-      max-height: 82vw;
-      margin: 10px 0 18px;
-    }
-
-    canvas#wheelCanvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-      filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.5));
-    }
-
-    .pointer {
-      position: absolute;
-      top: -12px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 0;
-      height: 0;
-      border-left: 16px solid transparent;
-      border-right: 16px solid transparent;
-      border-top: 30px solid #ef4444;
-      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.6));
-      z-index: 10;
-    }
-
-    .spin-btn {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      width: 78px;
-      height: 78px;
-      border-radius: 50%;
-      border: 4px solid #fff;
-      background: radial-gradient(circle, #fde047, #d97706);
-      color: #000;
-      font-weight: 900;
-      font-size: 16px;
-      cursor: pointer;
-      box-shadow: 0 0 20px rgba(245, 158, 11, 0.8);
-      z-index: 5;
-      transition: transform 0.15s;
-    }
-
-    .spin-btn:hover:not(:disabled) {
-      transform: translate(-50%, -50%) scale(1.06);
-    }
-
-    .spin-btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    .status-banner {
-      width: 100%;
-      text-align: center;
-      padding: 12px;
-      border-radius: 10px;
-      background: #0f172a;
-      font-weight: 600;
-      font-size: 15px;
-      min-height: 46px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 1px solid #334155;
-    }
-
-    .history-bar {
-      width: 100%;
-      margin-top: 14px;
-    }
-
-    .history-title {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-
-    .history-list {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-    }
-
-    .history-item {
-      background: #0f172a;
-      border: 1px solid #334155;
-      border-radius: 8px;
-      padding: 5px 10px;
-      font-size: 13px;
-      white-space: nowrap;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    /* Bảng chọn biểu tượng */
-    .board-card {
-      background: var(--bg-card);
-      border-radius: 16px;
-      padding: 20px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .chip-selector {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 16px;
-      background: #0f172a;
-      padding: 12px 14px;
-      border-radius: 12px;
-    }
-
-    .chips {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .chip {
-      padding: 6px 11px;
-      border-radius: 999px;
-      border: 2px solid #475569;
-      background: #1e293b;
-      color: #fff;
-      font-weight: 700;
-      font-size: 12px;
-      cursor: pointer;
-    }
-
-    .chip.active {
-      border-color: var(--gold-light);
-      background: var(--gold);
-      color: #000;
-    }
-
-    .symbols-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-
-    @media (max-width: 480px) {
-      .symbols-grid {
-        grid-template-columns: 1fr;
+    function saveStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          currentUser: state.currentUser,
+          users: state.users
+        }));
+      } catch (e) {
+        console.warn('Không lưu được localStorage:', e);
       }
     }
 
-    .symbol-card {
-      background: #0f172a;
-      border: 2px solid #334155;
-      border-radius: 12px;
-      padding: 11px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-      transition: border-color 0.15s, transform 0.1s;
-      user-select: none;
+    function getUserData() {
+      return state.users[state.currentUser];
     }
 
-    .symbol-card:hover {
-      border-color: #64748b;
+    function getTotalBet(betsObj = state.bets) {
+      return Object.values(betsObj).reduce((sum, v) => sum + (v || 0), 0);
     }
 
-    .symbol-card.has-bet {
-      border-color: var(--gold);
-      background: rgba(245, 158, 11, 0.08);
+    function updateUI() {
+      if (!state.currentUser) {
+        authScreen.style.display = 'flex';
+        gameScreen.style.display = 'none';
+        return;
+      }
+
+      authScreen.style.display = 'none';
+      gameScreen.style.display = 'block';
+
+      const user = getUserData();
+      displayUser.textContent = state.currentUser;
+      coinBalance.textContent = user.coins.toLocaleString('vi-VN');
+      totalBetEl.textContent = getTotalBet().toLocaleString('vi-VN');
+
+      document.querySelectorAll('.symbol-card').forEach(card => {
+        const id = card.dataset.id;
+        const bet = state.bets[id] || 0;
+        card.classList.toggle('has-bet', bet > 0);
+        card.querySelector('.sym-bet').textContent = bet > 0 ? `${bet.toLocaleString('vi-VN')} xu` : 'Đặt cược';
+      });
+
+      historyList.innerHTML = '';
+      (user.history || []).slice(0, 12).forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'history-item';
+        div.textContent = `${item.icon} ${item.name}`;
+        historyList.appendChild(div);
+      });
+
+      spinBtn.disabled = state.isSpinning || getTotalBet() <= 0;
     }
 
-    .symbol-card.winner {
-      border-color: var(--success);
-      box-shadow: 0 0 15px rgba(16, 185, 129, 0.45);
-      background: rgba(16, 185, 129, 0.15);
+    function renderSymbolCards() {
+      symbolsGrid.innerHTML = '';
+      SYMBOLS.forEach(sym => {
+        const card = document.createElement('div');
+        card.className = 'symbol-card';
+        card.dataset.id = sym.id;
+        card.innerHTML = `
+          <div class="sym-left">
+            <div class="sym-icon">${sym.icon}</div>
+            <div>
+              <div class="sym-name">${sym.name}</div>
+              <div class="sym-mult">Thưởng x${sym.mult}</div>
+            </div>
+          </div>
+          <div class="sym-bet">Đặt cược</div>
+        `;
+
+        card.addEventListener('click', () => {
+          if (state.isSpinning) return;
+          const user = getUserData();
+          const currentTotal = getTotalBet();
+          const chip = state.selectedChip;
+
+          if (user.coins - currentTotal < chip) {
+            statusBanner.textContent = '⚠️ Không đủ xu để đặt thêm mức này! Nhấn "+5,000 xu" nếu hết.';
+            return;
+          }
+
+          state.bets[sym.id] = (state.bets[sym.id] || 0) + chip;
+          clearWinners();
+          statusBanner.textContent = `Đã đặt +${chip.toLocaleString('vi-VN')} xu vào ${sym.icon} ${sym.name}.`;
+          updateUI();
+        });
+
+        // Chuột phải để bớt cược
+        card.addEventListener('contextmenu', e => {
+          e.preventDefault();
+          if (state.isSpinning) return;
+          const current = state.bets[sym.id] || 0;
+          if (current <= 0) return;
+          state.bets[sym.id] = Math.max(0, current - state.selectedChip);
+          statusBanner.textContent = `Đã giảm cược ${sym.icon} ${sym.name}.`;
+          updateUI();
+        });
+
+        symbolsGrid.appendChild(card);
+      });
     }
 
-    .sym-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+    function clearWinners() {
+      document.querySelectorAll('.symbol-card').forEach(c => c.classList.remove('winner'));
     }
 
-    .sym-icon {
-      font-size: 26px;
-      width: 40px;
-      height: 40px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.05);
+    function drawWheel(angle = 0) {
+      const w = canvas.width;
+      const h = canvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
+      const radius = Math.min(cx, cy) - 8;
+      const sliceAngle = (Math.PI * 2) / SYMBOLS.length;
+
+      ctx.clearRect(0, 0, w, h);
+
+      SYMBOLS.forEach((sym, i) => {
+        const startAngle = angle + i * sliceAngle;
+        const endAngle = startAngle + sliceAngle;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, startAngle, endAngle);
+        ctx.closePath();
+        ctx.fillStyle = sym.color;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#fff';
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(startAngle + sliceAngle / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 26px "Segoe UI Emoji", sans-serif';
+        ctx.fillText(sym.icon, radius - 18, 8);
+        ctx.font = 'bold 13px "Segoe UI", sans-serif';
+        ctx.fillText(sym.name, radius - 54, 5);
+        ctx.restore();
+      });
+
+      // Viền ngoài vàng
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = '#f59e0b';
+      ctx.stroke();
     }
 
-    .sym-name {
-      font-weight: 700;
-      font-size: 14px;
+    function spinWheel() {
+      if (state.isSpinning) return;
+      const totalBet = getTotalBet();
+      const user = getUserData();
+      if (totalBet <= 0 || user.coins < totalBet) return;
+
+      state.isSpinning = true;
+      clearWinners();
+      user.coins -= totalBet;
+      state.lastBets = { ...state.bets };
+      saveStorage();
+      updateUI();
+
+      statusBanner.textContent = '🎡 Vòng quay đang quay... Chúc bạn may mắn!';
+
+      const winIndex = Math.floor(Math.random() * SYMBOLS.length);
+      const sliceDeg = 360 / SYMBOLS.length;
+      // Kim chỉ ở đỉnh (270 độ trong hệ tọa độ canvas hoặc -90 độ)
+      const targetCenterDeg = 270 - (winIndex * sliceDeg + sliceDeg / 2);
+      const extraSpins = 5 * 360;
+      const currentDeg = (state.currentAngle * 180) / Math.PI;
+      const normalizedCurrent = ((currentDeg % 360) + 360) % 360;
+      const deltaDeg = extraSpins + (((targetCenterDeg - normalizedCurrent) % 360) + 360) % 360;
+
+      const startAngle = state.currentAngle;
+      const endAngle = startAngle + (deltaDeg * Math.PI) / 180;
+      const duration = 3600;
+      const startTime = performance.now();
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / duration);
+        const easeOut = 1 - Math.pow(1 - t, 3);
+        state.currentAngle = startAngle + (endAngle - startAngle) * easeOut;
+        drawWheel(state.currentAngle);
+
+        if (t < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          finishSpin(winIndex, totalBet);
+        }
+      }
+
+      requestAnimationFrame(animate);
     }
 
-    .sym-mult {
-      font-size: 13px;
-      color: var(--gold-light);
-      font-weight: 700;
+    function finishSpin(winIndex, totalBet) {
+      const winner = SYMBOLS[winIndex];
+      const user = getUserData();
+      const betOnWinner = state.bets[winner.id] || 0;
+      const payout = betOnWinner * winner.mult;
+
+      user.coins += payout;
+      user.history = user.history || [];
+      user.history.unshift({ icon: winner.icon, name: winner.name });
+      if (user.history.length > 20) user.history.pop();
+
+      const winCard = document.querySelector(`.symbol-card[data-id="${winner.id}"]`);
+      if (winCard) winCard.classList.add('winner');
+
+      if (payout > 0) {
+        statusBanner.textContent = `🎉 Về ${winner.icon} ${winner.name}! Bạn nhận được +${payout.toLocaleString('vi-VN')} xu!`;
+      } else {
+        statusBanner.textContent = `🎯 Về ${winner.icon} ${winner.name}. Chúc bạn may mắn ở lượt sau!`;
+      }
+
+      state.bets = {};
+      state.isSpinning = false;
+      saveStorage();
+      updateUI();
     }
 
-    .sym-bet {
-      background: #1e293b;
-      padding: 5px 9px;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 12px;
-      color: #38bdf8;
-      min-width: 78px;
-      text-align: right;
-    }
+    // Sự kiện đăng nhập
+    loginForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      if (username.length < 3 || password.length < 3) return;
 
-    .board-actions {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 16px;
-      padding-top: 14px;
-      border-top: 1px solid #334155;
-    }
+      if (!state.users[username]) {
+        state.users[username] = {
+          password,
+          coins: 10000,
+          history: []
+        };
+      } else if (state.users[username].password !== password) {
+        alert('Sai mật khẩu cho tài khoản này!');
+        return;
+      }
 
-    .total-bet-text {
-      font-size: 14px;
-      color: var(--text-muted);
-    }
+      state.currentUser = username;
+      state.bets = {};
+      saveStorage();
+      updateUI();
+      drawWheel(state.currentAngle);
+    });
 
-    .total-bet-text span {
-      color: #fff;
-      font-weight: 700;
-    }
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      if (state.isSpinning) return;
+      state.currentUser = null;
+      state.bets = {};
+      saveStorage();
+      updateUI();
+    });
 
-    .action-btns {
-      display: flex;
-      gap: 8px;
-    }
-  </style>
-</head>
-<body>
+    document.getElementById('refill-btn').addEventListener('click', () => {
+      if (state.isSpinning) return;
+      const user = getUserData();
+      user.coins += 5000;
+      saveStorage();
+      statusBanner.textContent = '🎁 Đã cộng thêm +5,000 xu miễn phí!';
+      updateUI();
+    });
 
-  <!-- MÀN HÌNH ĐĂNG NHẬP -->
-  <div id="auth-screen">
-    <div class="auth-box">
-      <h1>🎡 Vòng Đu Quay 
-      </h1>
-      <p>Đăng nhập hoặc tạo tài khoản mới để bắt đầu trải nghiệm</p>
-      <form id="login-form">
-        <div class="input-group">
-          <label for="username">Tên tài khoản</label>
-          <input type="text" id="username" placeholder="Nhập tên của bạn..." required minlength="3" maxlength="20" />
-        </div>
-        <div class="input-group">
-          <label for="password">Mật khẩu</label>
-          <input type="password" id="password" placeholder="Nhập mật khẩu..." required minlength="3" />
-        </div>
-        <button type="submit" class="btn-primary">Vào Chơi Ngay</button>
+    document.querySelectorAll('.chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        state.selectedChip = Number(btn.dataset.value);
+      });
+    });
+
+    document.getElementById('clear-bet-btn').addEventListener('click', () => {
+      if (state.isSpinning) return;
+      state.bets = {};
+      clearWinners();
+      statusBanner.textContent = 'Đã xóa toàn bộ cược vòng này.';
+      updateUI();
+    });
+
+    document.getElementById('rebet-btn').addEventListener('click', () => {
+      if (state.isSpinning) return;
+      const lastTotal = getTotalBet(state.lastBets);
+      const user = getUserData();
+      if (lastTotal <= 0) {
+        statusBanner.textContent = 'Chưa có cược nào ở vòng trước để cược lại.';
+        return;
+      }
+      if (user.coins < lastTotal) {
+        statusBanner.textContent = 'Không đủ xu để cược lại toàn bộ vòng trước.';
+        return;
+      }
+      state.bets = { ...state.lastBets };
+      clearWinners();
+      statusBanner.textContent = `Đã đặt lại ${lastTotal.toLocaleString('vi-VN')} xu như vòng trước.`;
+      updateUI();
+    });
+
+    spinBtn.addEventListener('click', spinWheel);
+
+    // Khởi tạo
+    loadStorage();
+    renderSymbolCards();
+    drawWheel(0);
+    updateUI();
+  </script>
+</body>
+</html>

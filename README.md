@@ -561,7 +561,7 @@
         <button type="submit" class="btn-primary">Vào Chơi Ngay</button>
       </form>
       <button type="button" class="btn-guest" id="guest-btn">⚡ Chơi Nhanh (Không cần mật khẩu)</button>
-      <div class="auth-note">🎁 Tài khoản mới được tặng ngay 10,000 xu miễn phí!</div>
+      <div class="auth-note">🎁 Tài khoản mới được tặng ngay 10,000,000,000 xu miễn phí!</div>
     </div>
   </div>
 
@@ -572,7 +572,7 @@
       <div class="user-info">
         <span>Xin chào, <strong id="display-user">Người chơi</strong></span>
         <div class="coin-badge">💰 <span id="coin-balance">0</span> xu</div>
-        <button type="button" class="btn-sm" id="refill-btn" title="Nhận thêm xu miễn phí">🎁 +5,000 xu</button>
+        <button type="button" class="btn-sm" id="refill-btn" title="Nhận thêm xu miễn phí">🎁 +5,000,000,000 xu</button>
         <button type="button" class="btn-sm" id="logout-btn">Đăng xuất</button>
       </div>
     </header>
@@ -622,12 +622,12 @@
   <script>
     // Danh sách 6 biểu tượng và hệ số thưởng
     const SYMBOLS = [
-      { id: 'bau',  name: 'Bầu',  icon: '🍐', mult: 2, color: '#16a34a' },
-      { id: 'cua',  name: 'Cua',  icon: '🦀', mult: 2, color: '#dc2626' },
-      { id: 'tom',  name: 'Tôm',  icon: '🦐', mult: 2, color: '#ea580c' },
-      { id: 'ca',   name: 'Cá',   icon: '🐟', mult: 2, color: '#0284c7' },
-      { id: 'ga',   name: 'Gà',   icon: '🐓', mult: 2, color: '#ca8a04' },
-      { id: 'huou', name: 'Hươu', icon: '🦌', mult: 3, color: '#7c3aed' }
+      { id: 'bau',  name: 'Bầu',  icon: '🍐', mult: 45, color: '#16a34a' },
+      { id: 'cua',  name: 'Cua',  icon: '🦀', mult: 5, color: '#dc2626' },
+      { id: 'tom',  name: 'Tôm',  icon: '🦐', mult: 5, color: '#ea580c' },
+      { id: 'ca',   name: 'Cá',   icon: '🐟', mult: 25, color: '#0284c7' },
+      { id: 'ga',   name: 'Gà',   icon: '🐓', mult: 15, color: '#ca8a04' },
+      { id: 'huou', name: 'Hươu', icon: '🦌', mult: 10, color: '#7c3aed' }
     ];
 
     const STORAGE_KEY = 'gamedukc_vong_du_quay_v2';
